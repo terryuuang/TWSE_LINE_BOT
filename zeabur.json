@@ -1,0 +1,79 @@
+{
+  "name": "twse-line-bot",
+  "build": {
+    "type": "docker"
+  },
+  "env": {
+    "PORT": {
+      "default": "8000",
+      "description": "HTTP port for the FastAPI service",
+      "required": false
+    },
+    "RELOAD": {
+      "default": "false",
+      "description": "Enable uvicorn reload in development only",
+      "required": false
+    },
+    "ENVIRONMENT": {
+      "default": "production",
+      "description": "Runtime environment. Production enables fail-fast env validation.",
+      "required": false
+    },
+    "LOG_LEVEL": {
+      "default": "INFO",
+      "description": "Python logging level",
+      "required": false
+    },
+    "Channel_Secret": {
+      "description": "LINE Messaging API channel secret",
+      "required": true
+    },
+    "Channel_Access_Token": {
+      "description": "LINE Messaging API channel access token",
+      "required": true
+    },
+    "OPENAI_API_KEY": {
+      "description": "OpenAI API key",
+      "required": true
+    },
+    "MODEL": {
+      "default": "gpt-5.4-nano",
+      "description": "OpenAI model used for AI replies",
+      "required": false
+    },
+    "AI_TOOL_CALLING_ENABLED": {
+      "default": "false",
+      "description": "Enable experimental OpenAI tool calling for AI chat only",
+      "required": false
+    },
+    "AI_TOOL_MAX_CALLS": {
+      "default": "2",
+      "description": "Maximum tool calls per AI chat turn",
+      "required": false
+    },
+    "HTTP_RETRY_ATTEMPTS": {
+      "default": "3",
+      "description": "Retry attempts for external market data sources",
+      "required": false
+    },
+    "HTTP_RETRY_BACKOFF_SECONDS": {
+      "default": "0.5",
+      "description": "Base backoff seconds between external market data retries",
+      "required": false
+    },
+    "DATABASE_PATH": {
+      "default": "./data/twse_bot.db",
+      "description": "SQLite database path",
+      "required": false
+    },
+    "PUBLIC_BASE_URL": {
+      "description": "Public HTTPS base URL for LINE Flex chart images",
+      "required": false
+    },
+    "ENABLE_PUSH": {
+      "default": "true",
+      "description": "Enable scheduled push notifications",
+      "required": false
+    }
+  }
+}
