@@ -75,6 +75,7 @@ class FinanceGuardsTestCase(unittest.TestCase):
         self.assertIsNone(row["free_cash_flow"])
 
     def test_cleanup_old_data_respects_retention(self):
+        # Use SQLite's local clock, matching the cleanup predicates.
         conn = self._conn()
         try:
             conn.execute(
@@ -87,33 +88,33 @@ class FinanceGuardsTestCase(unittest.TestCase):
             conn.execute(
                 """INSERT INTO stock_daily_features
                    (trading_date, symbol, close_price, volume)
-                   VALUES ('2024-01-01', '1101', 40, 1000),
-                          ('2026-04-20', '2330', 900, 1000)"""
+                   VALUES (date('now', 'localtime', '-401 days'), '1101', 40, 1000),
+                          (date('now', 'localtime', '-399 days'), '2330', 900, 1000)"""
             )
             conn.execute(
                 """INSERT INTO recommendation_snapshots
                    (trading_date, strategy_type, symbol, score_total)
-                   VALUES ('2024-01-01', 'swing', '1101', 50),
-                          ('2026-04-20', 'long_term', '2330', 80)"""
+                   VALUES (date('now', 'localtime', '-181 days'), 'swing', '1101', 50),
+                          (date('now', 'localtime', '-179 days'), 'long_term', '2330', 80)"""
             )
             conn.execute(
                 """INSERT INTO push_logs
                    (user_id, push_type, symbols_json, sent_at)
-                   VALUES (?, 'daily', '[]', '2024-01-01 08:00:00'),
-                          (?, 'daily', '[]', '2026-04-20 08:00:00')""",
+                   VALUES (?, 'daily', '[]', datetime('now', 'localtime', '-91 days')),
+                          (?, 'daily', '[]', datetime('now', 'localtime', '-89 days'))""",
                 (user_id, user_id),
             )
             conn.execute(
                 """INSERT INTO ai_sessions
                    (user_id, updated_at)
-                   VALUES (?, '2024-01-01 08:00:00'),
-                          (?, '2026-04-27 08:00:00')""",
+                   VALUES (?, datetime('now', 'localtime', '-8 days')),
+                          (?, datetime('now', 'localtime', '-6 days'))""",
                 (user_id, user_id),
             )
             conn.execute(
                 """INSERT INTO chat_sessions
                    (user_id, updated_at)
-                   VALUES (?, '2024-01-01 08:00:00')""",
+                   VALUES (?, datetime('now', 'localtime', '-31 days'))""",
                 (user_id,),
             )
             old_session_id = conn.execute(
@@ -123,7 +124,7 @@ class FinanceGuardsTestCase(unittest.TestCase):
             conn.execute(
                 """INSERT INTO chat_messages
                    (session_id, role, content, created_at)
-                   VALUES (?, 'user', 'old message', '2024-01-01 08:00:00')""",
+                   VALUES (?, 'user', 'old message', datetime('now', 'localtime', '-31 days'))""",
                 (old_session_id,),
             )
             conn.commit()
@@ -137,12 +138,12 @@ class FinanceGuardsTestCase(unittest.TestCase):
         ), patch("app.database.CHAT_SESSION_RETENTION_DAYS", 30):
             deleted = database.cleanupOldData()
 
-        self.assertGreaterEqual(deleted["stock_daily_features"], 1)
-        self.assertGreaterEqual(deleted["recommendation_snapshots"], 1)
-        self.assertGreaterEqual(deleted["push_logs"], 1)
-        self.assertGreaterEqual(deleted["ai_sessions"], 1)
-        self.assertGreaterEqual(deleted["chat_messages"], 1)
-        self.assertGreaterEqual(deleted["chat_sessions"], 1)
+        self.assertEqual(deleted["stock_daily_features"], 1)
+        self.assertEqual(deleted["recommendation_snapshots"], 1)
+        self.assertEqual(deleted["push_logs"], 1)
+        self.assertEqual(deleted["ai_sessions"], 1)
+        self.assertEqual(deleted["chat_messages"], 1)
+        self.assertEqual(deleted["chat_sessions"], 1)
 
         conn = self._conn()
         try:
