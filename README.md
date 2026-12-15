@@ -7,6 +7,14 @@
 台股 LINE 助理，提供每日選股推薦、個股查詢、我的最愛、手動追蹤提醒、AI 問答功能。  
 專案使用 FastAPI + LINE Messaging API + SQLite，並整合 `twstock`、TWSE OpenAPI、TPEx OpenAPI，並可選擇用 FinMind 補強單檔現金流。
 
+## Project overview and maintenance
+
+TWSE LINE Bot is an MIT-licensed, self-hosted assistant for Taiwanese equity lookups and watchlists inside LINE. It combines a FastAPI webhook with SQLite so operators can run the bot under their own account. It reads market data from public exchange sources and shows data dates and coverage in replies, so people can tell when a figure is missing or stale.
+
+**How to verify the project.** The repository includes a Dockerfile, local setup instructions, and a test suite for data freshness, rate limits, reply cards, and SQLite retention. From a clean checkout, install the pinned dependencies and run `python -m unittest discover -s tests -v`. For a concrete maintenance example, [PR #1](https://github.com/terryuuang/TWSE_LINE_BOT/pull/1) fixes a test that failed after its hardcoded dates aged out of the retention window. The proposed branch passed all 19 tests without LINE or OpenAI credentials. The production retention rules are unchanged.
+
+**Where Codex would help.** The maintenance priorities are to review changes to data providers and LINE reply payloads, add regression tests when an upstream format changes, and verify releases from a clean checkout. A practical next improvement is documenting and testing SQLite backup and recovery before broader deployment.
+
 ## 目前完整度
 
 目前專案已具備可本機驗證的 MVP 到早期 production-ready 基礎：LINE webhook、查詢、推薦、最愛/手動追蹤、告警、AI context、排程 ETL、SQLite schema、Docker/Zeabur 部署設定與使用者流程 QA 都已存在。
