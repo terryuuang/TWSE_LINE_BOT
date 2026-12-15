@@ -214,6 +214,10 @@ curl http://127.0.0.1:${PORT:-8000}/health
 
 目前測試涵蓋資料 TTL 清理、FinMind `429` 缺資料訊號保留、推薦卡渲染、MA60 歷史資料使用，以及詳細分析 context 合併最新價格與完整市場日基本面。
 
+#### Maintainer quick check
+
+TWSE LINE Bot is an MIT-licensed, self-hosted LINE assistant for Taiwanese equity lookups and watchlists. If you are reviewing a change to the data sources, SQLite cleanup, or reply cards, install the pinned dependencies and run `python -m unittest discover -s tests -v`. The suite uses temporary databases and mocked inputs for the checks; it does not require a LINE or OpenAI key. In particular, the retention test seeds data just inside and outside each cutoff so it keeps testing the same business rules as the calendar moves forward.
+
 ### 4. 執行使用者流程 QA
 
 ```bash
